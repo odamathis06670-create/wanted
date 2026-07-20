@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur d'avis de recherche — RP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Special+Elite&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood: #241812;
+    --wood-2: #33231a;
+    --paper: #e6d4a4;
+    --paper-dark: #cbb47f;
+    --ink: #2b1c10;
+    --ink-soft: #5a4020;
+    --rust: #7a2a1f;
+    --brass: #b4893f;
+    --brass-light: #d9b96a;
+    --panel: #1a120d;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--wood);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.03), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(0,0,0,0.25), transparent 40%);
+    font-family: 'Inter', sans-serif;
+    color: #ede3c8;
+    min-height: 100vh;
+  }
+  header{
+    padding: 2.5rem 2rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(180,137,63,0.25);
+  }
+  header .eyebrow{
+    font-family: 'Special Elite', monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--brass-light);
+    margin: 0 0 8px;
+  }
+  header h1{
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 0;
+    color: #f4e9c9;
+    letter-spacing: 1px;
+  }
+  header p{
+    margin: 10px auto 0;
+    max-width: 520px;
+    color: #b8ab8a;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .layout{
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    max-width: 1240px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 900px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  .panel{
+    background: var(--panel);
+    border-right: 1px solid rgba(180,137,63,0.2);
+    padding: 2rem 1.75rem 3rem;
+    min-height: 100%;
+  }
+  @media (max-width: 900px){
+    .panel{ border-right: none; border-bottom: 1px solid rgba(180,137,63,0.2); }
+  }
+
+  .field{ margin-bottom: 1.3rem; }
+  .field label{
+    display:block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--brass-light);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field input[type=text], .field textarea, .field select{
+    width: 100%;
+    background: #0f0b08;
+    border: 1px solid rgba(180,137,63,0.35);
+    color: #f4e9c9;
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .field input[type=text]:focus, .field textarea:focus{
+    border-color: var(--brass-light);
+  }
+  .field textarea{ resize: vertical; min-height: 54px; }
+
+  .field-row{ display:flex; gap: 10px; }
+  .field-row .field{ flex:1; }
+
+  .upload-zone{
+    border: 1.5px dashed rgba(180,137,63,0.45);
+    border-radius: 6px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(180,137,63,0.05);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .upload-zone:hover{
+    border-color: var(--brass-light);
+    background: rgba(180,137,63,0.1);
+  }
+  .upload-zone span{
+    display:block;
+    font-size: 13px;
+    color: #b8ab8a;
+  }
+  .upload-zone input{ display:none; }
+
+  .style-options{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .style-btn{
+    background: #0f0b08;
+    border: 1px solid rgba(180,137,63,0.35);
+    color: #ede3c8;
+    padding: 10px 8px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .style-btn:hover{ border-color: var(--brass-light); }
+  .style-btn.active{
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #f4e9c9;
+    font-weight: 600;
+  }
+
+  .download-btn{
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 14px;
+    background: var(--rust);
+    border: 1px solid #954031;
+    color: #f4e9c9;
+    font-family: 'Special Elite', monospace;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  .download-btn:hover{ filter: brightness(1.12); }
+  .download-btn:active{ transform: scale(0.98); }
+
+  .hint{
+    font-size: 11.5px;
+    color: #8a7c5c;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .preview-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 3rem 2rem 4rem;
+  }
+  #posterCanvas{
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    border-radius: 2px;
+  }
+  .preview-caption{
+    margin-top: 1.2rem;
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    color: #8a7c5c;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">𝐈𝐥𝐥é𝐠𝐚𝐥 | 𝐎𝐜𝐡𝐨 𝐑𝐏</p>
+  <h1>Avis de recherche</h1>
+  <p>Compose ton affiche wanted pour ton retrouver la personne que tu recherche, remplis les infos, importe une photo, puis télécharge l'image directement pour Discord.</p>
+</header>
+
+<div class="layout">
+  <div class="panel">
+
+    <div class="field">
+      <label for="name">Nom du personnage</label>
+      <input type="text" id="name" value="" maxlength="40">
+    </div>
+
+    <div class="field">
+      <label for="crime">Recherché pour</label>
+      <textarea id="crime" maxlength="90"></textarea>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="location">Dernière zone vue</label>
+        <input type="text" id="location" value="" maxlength="24">
+      </div>
+      <div class="field">
+        <label for="reward">Récompense ($)</label>
+        <input type="text" id="reward" value="" maxlength="14">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="server">faction</label>
+      <input type="text" id="server" value="" maxlength="46">
+    </div>
+
+    <div class="field">
+      <label>Style de l'affiche</label>
+      <div class="style-options" id="styleOptions">
+        <div class="style-btn active" data-style="western">Illegal</div>
+        <div class="style-btn" data-style="lspd">Legal</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Photo du suspect</label>
+      <div class="upload-zone" id="dropZone">
+        <span id="uploadLabel">Clique pour importer une image<br>(ou glisse-la ici)</span>
+        <input type="file" id="photoInput" accept="image/*">
+      </div>
+      <div class="hint">Format portrait recommandé. L'image est recadrée automatiquement au centre.</div>
+    </div>
+
+    <button class="download-btn" id="downloadBtn">Télécharger l'affiche</button>
+    <div class="hint">Export en PNG haute résolution, prêt à poster sur Discord.</div>
+  </div>
+
+  <div class="preview-wrap">
+    <canvas id="posterCanvas" width="900" height="1260"></canvas>
+    <div class="preview-caption">Aperçu en direct — se met à jour automatiquement</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('posterCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+let uploadedImg = null;
+let currentStyle = 'western';
+
+const els = {
+  name: document.getElementById('name'),
+  crime: document.getElementById('crime'),
+  location: document.getElementById('location'),
+  reward: document.getElementById('reward'),
+  server: document.getElementById('server'),
+};
+
+function wrapText(text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  let lines = [];
+  for(let n = 0; n < words.length; n++){
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if(metrics.width > maxWidth && n > 0){
+      lines.push(line.trim());
+      line = words[n] + ' ';
+    } else {
+      line = testLine;
+    }
+  }
+  lines.push(line.trim());
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  return lines.length;
+}
+
+function drawPaperTexture(){
+  ctx.save();
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  if(currentStyle === 'western'){
+    grad.addColorStop(0, '#ecdcae');
+    grad.addColorStop(0.5, '#dfc999');
+    grad.addColorStop(1, '#cbb47f');
+  } else {
+    grad.addColorStop(0, '#e4e6e8');
+    grad.addColorStop(1, '#c9ccd1');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // spots / age marks (western only)
+  if(currentStyle === 'western'){
+    for(let i=0;i<14;i++){
+      const rx = Math.random()*W, ry = Math.random()*H, r = 10+Math.random()*30;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(139,111,74,${0.05+Math.random()*0.1})`;
+      ctx.arc(rx, ry, r, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawWestern(){
+  const inkMain = '#2b1c10';
+  const inkSoft = '#5a4020';
+  const rust = '#5a1a1a';
+
+  // outer border
+  ctx.strokeStyle = '#3a2a1a';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(14, 14, W-28, H-28);
+  ctx.strokeStyle = inkMain;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, W-56, H-56);
+
+  // title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = inkMain;
+  ctx.font = '900 92px "Playfair Display", serif';
+  ctx.fillText('WANTED', W/2, 150);
+
+  ctx.font = '600 30px "Special Elite", monospace';
+  ctx.fillStyle = inkSoft;
+  ctx.letterSpacing = '10px';
+  ctx.fillText('DEAD OR ALIVE', W/2, 200);
+  ctx.letterSpacing = '0px';
+
+  ctx.strokeStyle = inkSoft;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(120, 225); ctx.lineTo(W-120, 225); ctx.stroke();
+
+  // photo frame
+  const fx = 260, fy = 260, fw = 380, fh = 420;
+  ctx.fillStyle = '#f2e8d0';
+  ctx.fillRect(fx-12, fy-12, fw+24, fh+24);
+  ctx.strokeStyle = inkMain;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(fx-12, fy-12, fw+24, fh+24);
+
+  if(uploadedImg){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(fx, fy, fw, fh);
+    ctx.clip();
+    const scale = Math.max(fw/uploadedImg.width, fh/uploadedImg.height);
+    const iw = uploadedImg.width*scale, ih = uploadedImg.height*scale;
+    ctx.drawImage(uploadedImg, fx+(fw-iw)/2, fy+(fh-ih)/2, iw, ih);
+    ctx.restore();
+    // sepia overlay
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = 'rgba(200,170,120,0.35)';
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#c9b98f';
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.fillStyle = inkSoft;
+    ctx.font = '24px "Special Elite", monospace';
+    ctx.fillText('[ PHOTO ]', W/2, fy+fh/2 - 10);
+    ctx.font = '16px Inter, sans-serif';
+    ctx.fillText('Importe une image à gauche', W/2, fy+fh/2 + 20);
+  }
+
+  let y = 745;
+
+  // name
+  ctx.fillStyle = inkMain;
+  ctx.font = '700 46px "Playfair Display", serif';
+  fitText(els.name.value.toUpperCase() || 'INCONNU', W-160, '700 46px "Playfair Display", serif');
+  ctx.font = fitted.font;
+  ctx.fillText(fitted.text, W/2, y);
+
+  ctx.strokeStyle = inkSoft;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(180, y+25); ctx.lineTo(W-180, y+25); ctx.stroke();
+
+  y += 65;
+  ctx.font = '20px "Special Elite", monospace';
+  ctx.fillStyle = inkSoft;
+  const crimeText = 'Recherché pour : ' + (els.crime.value || '—');
+  y += 6 + (wrapText(crimeText, W/2, y, W-200, 28) - 1) * 28;
+
+  y += 40;
+  ctx.fillText('Dernière localisation : ' + (els.location.value || '—'), W/2, y);
+
+  y += 60;
+  ctx.strokeStyle = inkMain;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(190, y-10, W-380, 100);
+  ctx.font = '700 26px "Playfair Display", serif';
+  ctx.fillStyle = inkMain;
+  ctx.fillText('RÉCOMPENSE', W/2, y+35);
+  ctx.font = '900 44px "Playfair Display", serif';
+  ctx.fillStyle = rust;
+  ctx.fillText('$' + (els.reward.value || '0'), W/2, y+80);
+
+  y += 150;
+  ctx.font = '18px "Special Elite", monospace';
+  ctx.fillStyle = inkSoft;
+  ctx.fillText(els.server.value || '', W/2, y);
+  ctx.font = '13px Inter, sans-serif';
+  ctx.fillStyle = '#7a6640';
+  ctx.fillText('Approchez avec prudence — individu potentiellement armé', W/2, y+28);
+}
+
+let fitted = {text:'', font:''};
+function fitText(text, maxWidth, baseFont){
+  let size = parseInt(baseFont.match(/(\d+)px/)[1]);
+  let fam = baseFont.replace(/^\d+ \d+px /, '').replace(/\d+px /, '').split(' ')[0];
+  let weightMatch = baseFont.match(/^(\d+)/);
+  let weight = weightMatch ? weightMatch[1] : '400';
+  let fontStr = `${weight} ${size}px "Playfair Display", serif`;
+  ctx.font = fontStr;
+  while(ctx.measureText(text).width > maxWidth && size > 20){
+    size -= 2;
+    fontStr = `${weight} ${size}px "Playfair Display", serif`;
+    ctx.font = fontStr;
+  }
+  fitted = {text, font: fontStr};
+}
+
+function drawLSPD(){
+  const navy = '#12233d';
+  const gold = '#c9a13b';
+  const gray = '#3a4552';
+
+  ctx.fillStyle = navy;
+  ctx.fillRect(0, 0, W, 130);
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 130); ctx.lineTo(W, 130); ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f0f2f5';
+  ctx.font = '700 40px "Inter", sans-serif';
+  ctx.fillText('AVIS DE RECHERCHE', W/2, 60);
+  ctx.font = '500 16px "Inter", sans-serif';
+  ctx.fillStyle = gold;
+  ctx.fillText('DÉPARTEMENT DE POLICE — DOSSIER ACTIF', W/2, 95);
+
+  const fx = 260, fy = 190, fw = 380, fh = 420;
+  ctx.strokeStyle = navy;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(fx-8, fy-8, fw+16, fh+16);
+
+  if(uploadedImg){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(fx, fy, fw, fh);
+    ctx.clip();
+    const scale = Math.max(fw/uploadedImg.width, fh/uploadedImg.height);
+    const iw = uploadedImg.width*scale, ih = uploadedImg.height*scale;
+    ctx.drawImage(uploadedImg, fx+(fw-iw)/2, fy+(fh-ih)/2, iw, ih);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#dfe3e8';
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.fillStyle = gray;
+    ctx.font = '20px "Inter", sans-serif';
+    ctx.fillText('PHOTO NON DISPONIBLE', W/2, fy+fh/2);
+  }
+
+  let y = 665;
+  ctx.fillStyle = navy;
+  fitText(els.name.value.toUpperCase() || 'INCONNU', W-160, '700 44px "Inter", sans-serif');
+  ctx.font = fitted.font;
+  ctx.fillText(fitted.text, W/2, y);
+
+  y += 50;
+  ctx.strokeStyle = gray;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(180, y); ctx.lineTo(W-180, y); ctx.stroke();
+
+  y += 40;
+  ctx.font = '18px "Inter", sans-serif';
+  ctx.fillStyle = gray;
+  const crimeText = "Chef d'accusation : " + (els.crime.value || '—');
+  y += (wrapText(crimeText, W/2, y, W-200, 26) - 1) * 26;
+
+  y += 40;
+  ctx.fillText('Dernière position connue : ' + (els.location.value || '—'), W/2, y);
+
+  y += 60;
+  ctx.fillStyle = navy;
+  ctx.fillRect(190, y-40, W-380, 95);
+  ctx.font = '600 22px "Inter", sans-serif';
+  ctx.fillStyle = gold;
+  ctx.fillText('RÉCOMPENSE POUR INFORMATION', W/2, y-8);
+  ctx.font = '900 38px "Inter", sans-serif';
+  ctx.fillStyle = '#f0f2f5';
+  ctx.fillText('$' + (els.reward.value || '0'), W/2, y+32);
+
+  y += 110;
+  ctx.font = '16px "Inter", sans-serif';
+  ctx.fillStyle = navy;
+  ctx.fillText(els.server.value || '', W/2, y);
+  ctx.font = '12px "Inter", sans-serif';
+  ctx.fillStyle = '#6b7684';
+  ctx.fillText('Signalez toute information — ne pas intervenir seul', W/2, y+26);
+}
+
+function render(){
+  ctx.clearRect(0, 0, W, H);
+  drawPaperTexture();
+  if(currentStyle === 'western') drawWestern();
+  else drawLSPD();
+}
+
+// events
+Object.values(els).forEach(el => el.addEventListener('input', render));
+
+document.querySelectorAll('.style-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStyle = btn.dataset.style;
+    render();
+  });
+});
+
+const dropZone = document.getElementById('dropZone');
+const photoInput = document.getElementById('photoInput');
+const uploadLabel = document.getElementById('uploadLabel');
+
+dropZone.addEventListener('click', () => photoInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = '#d9b96a'; });
+dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.style.borderColor = '';
+  if(e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
+});
+photoInput.addEventListener('change', e => {
+  if(e.target.files[0]) loadImage(e.target.files[0]);
+});
+
+function loadImage(file){
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      uploadedImg = img;
+      uploadLabel.innerHTML = 'Photo importée ✓<br>Clique pour changer';
+      render();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const link = document.createElement('a');
+  const filename = (els.name.value || 'wanted').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  link.download = `wanted_${filename}.png`;
+  link.href = canvas.toDataURL('image/png', 1.0);
+  link.click();
+});
+
+// wait for fonts then first render
+document.fonts.ready.then(render);
+render();
+</script>
+
+</body>
+</html>
